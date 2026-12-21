@@ -1181,6 +1181,12 @@
       align-items: center;
     }
   </style>
+  <link rel="manifest" href="manifest.json">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
 </head>
 <body>
   <div id="toast" class="toast"></div>
