@@ -1,0 +1,16 @@
+{
+  "name": "fireXbottle",
+  "short_name": "fireXbottle",
+  "start_url": "/fireXbotlle/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#05070e",
+  "theme_color": "#05070e",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
