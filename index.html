@@ -1181,12 +1181,6 @@
       align-items: center;
     }
   </style>
-  <link rel="manifest" href="manifest.json">
-<script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js');
-  }
-</script>
 </head>
 <body>
   <div id="toast" class="toast"></div>
@@ -4376,26 +4370,49 @@
       document.getElementById('pass-next-btn').addEventListener('click', () => { state.passOffset = Math.min(246, state.passOffset + 5); saveState(); });
       document.getElementById('btn-buy-vip-pass')?.addEventListener('click', purchaseVipPass);
       document.querySelectorAll('.offer-filters .range-btn').forEach(btn => btn.addEventListener('click', () => { state.shopFilter = btn.getAttribute('data-filter'); saveState(); }));
+const VALID_PROMO_CODES = (() => {
+  const prefixes = ["FIRE","BOTTLE","ARENA","BRAWL","CYBER","VIPER","NOVA","BLAZE","TITAN","SHADOW","DRAGON","GALAXY","OMEGA","ALPHA","STORM","VOLT","ICE","GOLD","KING","LEGEND","HERO","SUPER","HYPER","ULTRA","MEGA"];
+  const suffixes = ["","X","V","G","PRO","MAX"];
+  let s = 42;
+  const rnd = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+  const set = new Set(["FIREX2026","VIP100","FIREXVIP","KING1000","BOTTLEVIP"]);
+  while (set.size < 1000) {
+    const c = prefixes[Math.floor(rnd()*prefixes.length)] + (100 + Math.floor(rnd()*9900)) + suffixes[Math.floor(rnd()*suffixes.length)];
+    if (c.length >= 5 && c.length <= 12) set.add(c);
+  }
+  const map = {};
+  Array.from(set).sort().forEach((c, i) => {
+    if (c === "FIREXVIP" || c === "BOTTLEVIP" || i % 10 === 0) {
+      map[c] = { gems: [500, 750, 1000][Math.floor(rnd()*3)], coins: [5000, 7500, 10000][Math.floor(rnd()*3)], vip: true };
+    } else if (c === "KING1000" || i % 4 === 0) {
+      map[c] = { gems: [800, 1000, 1200][Math.floor(rnd()*3)], coins: [8000, 10000, 15000][Math.floor(rnd()*3)] };
+    } else if (i % 2 === 0) {
+      map[c] = { gems: [300, 450, 600][Math.floor(rnd()*3)], coins: [3000, 4500, 6000][Math.floor(rnd()*3)] };
+    } else {
+      map[c] = { gems: [150, 200, 250][Math.floor(rnd()*3)], coins: [1500, 2000, 3000][Math.floor(rnd()*3)] };
+    }
+  });
+  return map;
+})();
 
-      const VALID_PROMO_CODES = {
-        'FIREX2026': { gems: 15, coins: 500 },
-        'VIP100': { gems: 25, coins: 1000 }
-      };
-      document.getElementById('redeem-code-btn').addEventListener('click', () => {
-        const inp = document.getElementById('promo-code-input');
-        const code = inp.value.trim().toUpperCase();
-        if (!code || !Object.prototype.hasOwnProperty.call(VALID_PROMO_CODES, code) || state.redeemedCodes.includes(code)) {
-          return toast('✕ Invalid or already used code');
-        }
-        const reward = VALID_PROMO_CODES[code];
-        state.redeemedCodes.push(code);
-        state.gems += reward.gems;
-        state.coins += reward.coins;
-        inp.value = '';
-        saveState();
-        toast(`🎉 +${reward.coins} 🪙, +${reward.gems} 💎`);
-      });
-
+document.getElementById('redeem-code-btn').addEventListener('click', () => {
+  const inp = document.getElementById('promo-code-input');
+  const code = inp.value.trim().toUpperCase();
+  if (!code || !Object.prototype.hasOwnProperty.call(VALID_PROMO_CODES, code) || state.redeemedCodes.includes(code)) {
+    return toast('❌ Invalid or already used code');
+  }
+  const reward = VALID_PROMO_CODES[code];
+  state.redeemedCodes.push(code);
+  state.gems += reward.gems;
+  state.coins += reward.coins;
+  if (reward.vip && typeof purchaseVipPass === 'function') {
+    purchaseVipPass();
+  }
+  inp.value = '';
+  saveState();
+  updateUI();
+  toast(`🎁 +${reward.gems} 💎 +${reward.coins} 🪙${reward.vip ? ' + 👑 VIP PASS!' : ''}`);
+});
       function getShareUrl() {
         const base = (window.location.href && window.location.href.startsWith('http'))
           ? window.location.href.split('#')[0].split('?')[0]
