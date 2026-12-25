@@ -4677,8 +4677,7 @@ document.getElementById('redeem-code-btn').addEventListener('click', () => {
           ctx.restore();
         };
       }
-
-    })();<!-- START: DAILY EVENT FULL SYSTEM -->
+<!-- START: DAILY EVENT FULL SYSTEM -->
 <style>
   #daily-event-square-box {
     position: fixed;
@@ -4753,9 +4752,9 @@ document.getElementById('redeem-code-btn').addEventListener('click', () => {
   }
 
   function updateVisibilityAndTimer() {
-    const lobbyEl = document.getElementById('lobby') || document.getElementById('menu') || document.getElementById('start-screen');
-    const backBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent && b.textContent.includes('לובי') && b.offsetParent !== null);
-    const inMatch = Boolean(backBtn) || (lobbyEl && lobbyEl.offsetParent === null);
+    // זיהוי קרב בכל השפות (עברית, אנגלית, ערבית) או כשהכפתור הראשי מוסתר
+    const btns = Array.from(document.querySelectorAll('button'));
+    const inMatch = btns.some(b => b.offsetParent !== null && b.textContent && /לובי|Lobby|اللوبي/i.test(b.textContent));
     box.style.display = inMatch ? 'none' : 'flex';
 
     const ilStr = new Date().toLocaleString('en-US', { timeZone: 'Asia/Jerusalem' });
@@ -4777,7 +4776,7 @@ document.getElementById('redeem-code-btn').addEventListener('click', () => {
     timerEl.textContent = isLive ? `🔥 פעיל! נגמר בעוד ${hh}:${mm}:${ss}` : `⏳ מתחיל בעוד ${hh}:${mm}:${ss}`;
   }
   updateVisibilityAndTimer();
-  setInterval(updateVisibilityAndTimer, 500);
+  setInterval(updateVisibilityAndTimer, 400);
 
   const EVENT_CODES = [
     "NIGHT901","NIGHT902","NIGHT903","NIGHT904","NIGHT905",
@@ -4815,7 +4814,9 @@ document.getElementById('redeem-code-btn').addEventListener('click', () => {
     color: ['#fbbf24','#a855f7','#38bdf8','#f43f5e','#22c55e'][i % 5]
   }));
 
-  setInterval(() => {
+  // ציור חלק ב-60 FPS ללא הבהובים
+  function renderEventLayer() {
+    requestAnimationFrame(renderEventLayer);
     if (!isIsraelEventActive()) return;
     const cvs = document.querySelector('canvas');
     if (!cvs || typeof player === 'undefined' || !player) return;
@@ -4828,7 +4829,7 @@ document.getElementById('redeem-code-btn').addEventListener('click', () => {
       const sx = l.x - camX, sy = l.y - camY;
       if (sx < -60 || sy < -60 || sx > cvs.width + 60 || sy > cvs.height + 60) return;
       ctx.save();
-      ctx.globalAlpha = 0.25 + pulse * 0.25;
+      ctx.globalAlpha = 0.22 + pulse * 0.22;
       ctx.fillStyle = l.color;
       ctx.beginPath();
       ctx.arc(sx, sy, 28 + pulse * 10, 0, Math.PI * 2);
@@ -4859,10 +4860,11 @@ document.getElementById('redeem-code-btn').addEventListener('click', () => {
       ctx.fillText('🔑', sx, sy + 4);
       ctx.restore();
     });
-  }, 30);
+  }
+  requestAnimationFrame(renderEventLayer);
 })();
 </script>
 <!-- END: DAILY EVENT FULL SYSTEM -->
 </body>
 </html>
-  </script>
+</script>
