@@ -4680,5 +4680,108 @@ document.getElementById('redeem-code-btn').addEventListener('click', () => {
 
     })();
   </script>
+<!-- START: DAILY EVENT SQUARE WIDGET -->
+<style>
+  #daily-event-square-box {
+    position: fixed;
+    bottom: 185px;
+    left: 24px;
+    width: 215px;
+    min-height: 155px;
+    background: linear-gradient(145deg, rgba(16, 22, 42, 0.94), rgba(32, 16, 48, 0.96));
+    border: 2px solid #a855f7;
+    border-radius: 16px;
+    padding: 10px 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65), 0 0 12px rgba(168, 85, 247, 0.35);
+    color: #ffffff;
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    direction: rtl;
+    text-align: right;
+    z-index: 9998;
+    pointer-events: none;
+    user-select: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 5px;
+  }
+  #daily-event-square-box.event-live {
+    background: linear-gradient(145deg, rgba(65, 16, 16, 0.96), rgba(95, 38, 8, 0.98));
+    border-color: #fbbf24;
+    box-shadow: 0 0 22px rgba(251, 191, 36, 0.75);
+  }
+  #daily-event-square-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: #f3e8ff;
+    line-height: 1.25;
+  }
+  #daily-event-square-box.event-live #daily-event-square-title {
+    color: #fde047;
+  }
+  #daily-event-square-timer {
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 9px;
+    padding: 4px 7px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #38bdf8;
+    text-align: center;
+  }
+  #daily-event-square-box.event-live #daily-event-square-timer {
+    color: #fef08a;
+    border-color: rgba(251, 191, 36, 0.5);
+  }
+  #daily-event-square-desc {
+    font-size: 10.5px;
+    line-height: 1.32;
+    color: #e2e8f0;
+  }
+</style>
+
+<div id="daily-event-square-box" aria-hidden="true">
+  <div id="daily-event-square-title">🚨 איוונט יומי: 21:00–22:00 🚨</div>
+  <div id="daily-event-square-timer">טוען שעון ישראל...</div>
+  <div id="daily-event-square-desc">
+    🏆 דאבל גביעים לכולם!<br>
+    🔑 15 קודים סודיים במפה!<br>
+    ✨ אורות מיוחדים והפתעות!
+  </div>
+</div>
+
+<script>
+(function() {
+  const box = document.getElementById('daily-event-square-box');
+  const timerEl = document.getElementById('daily-event-square-timer');
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function updateIsraelTimer() {
+    const now = new Date();
+    const ilStr = now.toLocaleString('en-US', { timeZone: 'Asia/Jerusalem' });
+    const ilNow = new Date(ilStr);
+    const h = ilNow.getHours();
+    const isLive = (h === 21);
+    const target = new Date(ilNow);
+    if (isLive) {
+      target.setHours(22, 0, 0, 0);
+      box.classList.add('event-live');
+    } else {
+      target.setHours(21, 0, 0, 0);
+      if (ilNow >= target) target.setDate(target.getDate() + 1);
+      box.classList.remove('event-live');
+    }
+    const diff = Math.max(0, Math.floor((target - ilNow) / 1000));
+    const hh = pad(Math.floor(diff / 3600));
+    const mm = pad(Math.floor((diff % 3600) / 60));
+    const ss = pad(diff % 60);
+    timerEl.textContent = isLive
+      ? `🔥 פעיל! מסתיים בעוד: ${hh}:${mm}:${ss}`
+      : `⏳ מתחיל בעוד: ${hh}:${mm}:${ss}`;
+  }
+  updateIsraelTimer();
+  setInterval(updateIsraelTimer, 1000);
+})();
+</script>
+<!-- END: DAILY EVENT SQUARE WIDGET -->
 </body>
 </html>
