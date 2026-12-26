@@ -4778,28 +4778,29 @@ document.getElementById('redeem-code-btn').addEventListener('click', () => {
           ctx.restore();
         };
       }
-      // === DAILY EVENT LIVE HOOK ===
-      (() => {
+          // === DAILY EVENT LIVE HOOK (FIXED) ===
+      try {
         const box = document.getElementById('daily-event-square-box');
         const timerEl = document.getElementById('daily-event-square-timer');
         const pad = n => String(n).padStart(2, '0');
-        const isEventLive = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jerusalem' })).getHours() === 21;
+        const getIlNow = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jerusalem' }));
+        const isEventLive = () => getIlNow().getHours() === 21;
 
-        const EVENT_CODES = Array.from({ length: 15 }, (_, i) => `NIGHT${901 + i}`);
-        EVENT_CODES.forEach((c, idx) => {
-          VALID_PROMO_CODES[c] = { gems: 300 + idx * 20, coins: 3000 + idx * 200, vip: idx === 14 };
-        });
+        for (let i = 0; i < 15; i++) {
+          VALID_PROMO_CODES[`NIGHT${901 + i}`] = { gems: 300 + i * 20, coins: 3000 + i * 200, vip: i === 14 };
+        }
 
         let prevTrophies = state.trophies;
-        setInterval(() => {
+        function tickEvent() {
           if (box) box.style.display = (inMatch && !matchEnded) ? 'none' : 'flex';
-          const ilNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jerusalem' }));
+          const ilNow = getIlNow();
           const live = ilNow.getHours() === 21;
           const target = new Date(ilNow);
           if (live) { target.setHours(22, 0, 0, 0); box?.classList.add('event-live'); }
           else { target.setHours(21, 0, 0, 0); if (ilNow >= target) target.setDate(target.getDate() + 1); box?.classList.remove('event-live'); }
           const diff = Math.max(0, Math.floor((target - ilNow) / 1000));
-          if (timerEl) timerEl.textContent = live ? `🔥 פעיל! נגמר בעוד ${pad(Math.floor(diff/3600))}:${pad(Math.floor((diff%3600)/60))}:${pad(diff%60)}` : `⏳ מתחיל בעוד ${pad(Math.floor(diff/3600))}:${pad(Math.floor((diff%3600)/60))}:${pad(diff%60)}`;
+          const txt = `${pad(Math.floor(diff/3600))}:${pad(Math.floor((diff%3600)/60))}:${pad(diff%60)}`;
+          if (timerEl) timerEl.textContent = live ? `🔥 פעיל! נגמר בעוד ${txt}` : `⏳ מתחיל בעוד ${txt}`;
 
           if (live && state.trophies > prevTrophies) {
             const extra = state.trophies - prevTrophies;
@@ -4808,9 +4809,11 @@ document.getElementById('redeem-code-btn').addEventListener('click', () => {
             toast(`🏆 DOUBLE TROPHIES! +${extra} 🏆`);
           }
           prevTrophies = state.trophies;
-        }, 500);
+        }
+        tickEvent();
+        setInterval(tickEvent, 500);
 
-        const spots = Array.from({ length: 15 }, (_, i) => ({ x: 240 + ((i * 317) % 1800), y: 240 + ((i * 463) % 1400), code: EVENT_CODES[i], found: false }));
+        const spots = Array.from({ length: 15 }, (_, i) => ({ x: 240 + ((i * 317) % 1800), y: 240 + ((i * 463) % 1400), code: `NIGHT${901 + i}`, found: false }));
         const lights = Array.from({ length: 24 }, (_, i) => ({ x: 150 + ((i * 271) % 2000), y: 150 + ((i * 389) % 1600), color: ['#fbbf24','#a855f7','#38bdf8','#f43f5e','#22c55e'][i % 5] }));
         const baseDraw = drawArena;
         drawArena = function() {
@@ -4829,16 +4832,17 @@ document.getElementById('redeem-code-btn').addEventListener('click', () => {
           });
           ctx.restore();
         };
-      })();
-    })();
-  </script>
+      } catch (e) { console.error(e); }
+  })();
+</script>
 <!-- START: DAILY EVENT CLEAN SYSTEM -->
 <style>
   #daily-event-square-box {
     position: fixed;
-    bottom: 152px;
-    left: 26px;
-    width: 175px;
+        top: 62px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 245px;
     background: linear-gradient(145deg, rgba(16, 22, 42, 0.94), rgba(32, 16, 48, 0.96));
     border: 1.5px solid #a855f7;
     border-radius: 12px;
