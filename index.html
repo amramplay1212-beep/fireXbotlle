@@ -2004,7 +2004,7 @@
           starterDesc: 'عرض خاص لأول 24 ساعة للتقدم السريع!',
           starterBuyBtn: `شراء (${getPackPriceLabel('starter_pack_24h')})`,
           privTitle: '🔒 سياسة الخصوصية ومعلومات اللعبة',
-          privBody: 'يحفظ fireXbottle تقدمك محلياً ويزامن بيانات اللاعبين ودردشة النادي مع Supabase. للدعم أو طلبات حذف البيانات والحساب، تواصل معنا عبر support@firexbottle.game.',
+          privBody: 'يحفظ fireXbottle تقدمك محلياً ويزامن بيانات اللاعبين ودردشة النادي مع Supabase. للدعم أو طلبات حذف البيانات والحساب، تواصل معنا عبر ori.amram2015@gmail.com',
           modes: [
             { id: 'brawl', name: '🌀 MAZE BRAWL', desc: 'حطّم الصناديق واختبئ بالأدغال واهزم الخصوم' },
             { id: 'gemgrab', name: '💎 GEM GRAB', desc: 'اجمع 8 جواهر للفوز!' },
@@ -2022,6 +2022,10 @@
           }
         }
       };
+      // === ADD DUO 2v2v2 MODE TO ALL LANGUAGES ===
+      I18N.en.modes.push({ id: 'duo', name: '👥 DUO 2v2v2', desc: 'Team up 2v2v2 — win with your partner!' });
+      I18N.he.modes.push({ id: 'duo', name: '👥 DUO 2v2v2', desc: 'קרב זוגות 2 על 2 על 2 — נצח עם השותף שלך!' });
+      I18N.ar.modes.push({ id: 'duo', name: '👥 DUO 2v2v2', desc: 'معركة أزواج 2 ضد 2 ضد 2 — انتصر مع شريكك!' });
 
       const WORLDS = [
         { name: 'Neon City', icon: '🏙️', wallFill: 'rgba(76, 29, 149, 0.75)', wallStroke: '#00f5d4', enemyColor: '#ff595e' },
@@ -3573,6 +3577,54 @@
             preferredRange: 145, hitFlash: 0, color: '#a16207', accent: '#fde047', isBot: true, isRoach: true, label: '', tier: Math.max(1, roachTier)
           });
         }
+        const oldDuoHud = document.getElementById('duo-teams-hud');
+        if (oldDuoHud) oldDuoHud.remove();
+        if (activeMode === 'duo') {
+          bots = bots.slice(0, 4);
+          bots[0].label = '🔵 DUO A1'; bots[0].color = '#38bdf8'; bots[0].duoTeam = 'A';
+          bots[1].label = '🔵 DUO A2'; bots[1].color = '#38bdf8'; bots[1].duoTeam = 'A';
+          bots[2].label = '🟠 DUO B1'; bots[2].color = '#fb923c'; bots[2].duoTeam = 'B';
+          bots[3].label = '🟠 DUO B2'; bots[3].color = '#fb923c'; bots[3].duoTeam = 'B';
+          bots.push({
+            x: player.x + 48, y: player.y + 42, r: 16,
+            hp: player.maxHp, maxHp: player.maxHp,
+            speed: player.speed, fireRate: 0.45, dmg: Math.round(player.dmg * 0.8),
+            angle: 0, cd: 0.4, aiT: 0.6, strafe: 1,
+            preferredRange: 170, hitFlash: 0, color: '#22c55e',
+            accent: '#00f5d4', isBot: false, isAlly: true, isRoach: false,
+            label: '💚 YOUR DUO', tier: 1
+          });
+          const duoHud = document.createElement('div');
+          duoHud.id = 'duo-teams-hud';
+          duoHud.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.9);border:2px solid #22c55e;border-radius:12px;padding:5px 14px;color:#fff;font-weight:800;font-size:13px;z-index:9999;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,0.5);';
+          duoHud.textContent = '👥 זוגות נותרו: 3 / 3';
+          document.body.appendChild(duoHud);
+          const duoTimer = setInterval(() => {
+            if (!inMatch || matchEnded || activeMode !== 'duo') {
+              duoHud.remove();
+              clearInterval(duoTimer);
+              return;
+            }
+            const teamAAlive = bots.some(b => b.duoTeam === 'A' && b.hp > 0);
+            const teamBAlive = bots.some(b => b.duoTeam === 'B' && b.hp > 0);
+            const teamsLeft = 1 + (teamAAlive ? 1 : 0) + (teamBAlive ? 1 : 0);
+            duoHud.textContent = `👥 זוגות נותרו: ${teamsLeft} / 3`;
+            const ally = bots.find(b => b.isAlly && b.hp > 0);
+            const enemy = bots.find(b => !b.isAlly && b.hp > 0);
+            if (ally && enemy) {
+              const followDist = Math.hypot(player.x - ally.x, player.y - ally.y);
+              if (followDist > 120) {
+                const aToP = Math.atan2(player.y - ally.y, player.x - ally.x);
+                ally.x += Math.cos(aToP) * 38; ally.y += Math.sin(aToP) * 38;
+              }
+              ally.angle = Math.atan2(enemy.y - ally.y, enemy.x - ally.x);
+              if (Math.hypot(enemy.x - ally.x, enemy.y - ally.y) < 380) {
+                enemy.hp = Math.max(0, enemy.hp - 12);
+                spawnSparks(enemy.x, enemy.y, '#22c55e', 5);
+              }
+            }
+          }, 300);
+        }
 
         spawnBanana();
         spawnCenterPowerup();
@@ -4358,7 +4410,7 @@
 
       document.getElementById('btn-touch-toggle').addEventListener('click', () => { state.touchPadEnabled = !state.touchPadEnabled; saveState(); syncTouchControls(); });
 
-      document.getElementById('btn-cycle-mode').addEventListener('click', () => { state.modeIdx = (state.modeIdx + 1) % 3; saveState(); });
+      document.getElementById('btn-cycle-mode').addEventListener('click', () => { state.modeIdx = (state.modeIdx + 1) % 4; saveState(); });
       document.getElementById('btn-battle').addEventListener('click', () => beginMatchmaking(false));
       document.getElementById('end-play-again').addEventListener('click', () => flushPendingMilestones(() => beginMatchmaking(isPrivateRoom)));
       document.getElementById('btn-start-private-room').addEventListener('click', () => { document.getElementById('modal-social').classList.remove('open'); beginMatchmaking(true); });
