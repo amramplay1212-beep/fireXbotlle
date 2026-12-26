@@ -4778,42 +4778,100 @@ document.getElementById('redeem-code-btn').addEventListener('click', () => {
           ctx.restore();
         };
       }
-          // === DAILY EVENT LIVE HOOK (FIXED) ===
+      // === DAILY EVENT SMART AUTO-POSITION, AUTO-TRANSLATE & LIVE TIMER ===
       try {
-        const box = document.getElementById('daily-event-square-box');
-        const timerEl = document.getElementById('daily-event-square-timer');
         const pad = n => String(n).padStart(2, '0');
         const getIlNow = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jerusalem' }));
         const isEventLive = () => getIlNow().getHours() === 21;
 
         for (let i = 0; i < 15; i++) {
-          VALID_PROMO_CODES[`NIGHT${901 + i}`] = { gems: 300 + i * 20, coins: 3000 + i * 200, vip: i === 14 };
+          VALID_PROMO_CODES['NIGHT' + (901 + i)] = { gems: 300 + i * 20, coins: 3000 + i * 200, vip: i === 14 };
         }
 
+        const evBox = document.createElement('div');
+        evBox.id = 'daily-event-smart-box';
+        evBox.style.cssText = 'position:fixed;bottom:164px;width:185px;padding:6px 9px;border-radius:12px;background:linear-gradient(145deg,rgba(16,22,42,0.95),rgba(32,16,48,0.97));border:1.5px solid #a855f7;box-shadow:0 4px 14px rgba(0,0,0,0.65);color:#fff;font-family:inherit;z-index:850;pointer-events:none;user-select:none;display:flex;flex-direction:column;gap:3px;';
+        document.body.appendChild(evBox);
+
+        const EV_I18N = {
+          he: {
+            title: '🚨 איוונט יומי: 21:00–22:00 🚨',
+            live: t => '🔥 פעיל! נגמר בעוד ' + t,
+            wait: t => '⏳ מתחיל בעוד ' + t,
+            perks: '🏆 דאבל גביעים • 🔑 15 קודים במפה • ✨ אורות מיוחדים!'
+          },
+          en: {
+            title: '🚨 DAILY EVENT: 21:00–22:00 🚨',
+            live: t => '🔥 LIVE! Ends in ' + t,
+            wait: t => '⏳ Starts in ' + t,
+            perks: '🏆 2x Trophies • 🔑 15 Map Codes • ✨ Special Lights!'
+          },
+          ar: {
+            title: '🚨 حدث يومي: 21:00–22:00 🚨',
+            live: t => '🔥 مباشر! ينتهي خلال ' + t,
+            wait: t => '⏳ يبدأ خلال ' + t,
+            perks: '🏆 ضعف الكؤوس • 🔑 15 كود بالخريطة • ✨ أضواء خاصة!'
+          }
+        };
+
         let prevTrophies = state.trophies;
-        function tickEvent() {
-          if (box) box.style.display = (inMatch && !matchEnded) ? 'none' : 'flex';
+        function updateSmartEvent() {
+          // הסתרה אוטומטית תוך כדי משחק או כשחלון פנימי פתוח
+          const inBattle = (typeof inMatch !== 'undefined' && inMatch && !matchEnded);
+          evBox.style.display = inBattle ? 'none' : 'flex';
+
+          // מיקום אוטומטי מעל כפתור המשימות ו-7 ימים (שמאל בעברית/ערבית, ימין באנגלית)
+          const lang = EV_I18N[state.lang] ? state.lang : 'en';
+          const L = EV_I18N[lang];
+          const isEn = (lang === 'en');
+          evBox.style.direction = isEn ? 'ltr' : 'rtl';
+          evBox.style.textAlign = isEn ? 'left' : 'right';
+          evBox.style.left = isEn ? 'auto' : '24px';
+          evBox.style.right = isEn ? '24px' : 'auto';
+
+          const qBtn = document.getElementById('btn-quests') || document.querySelector('[data-i18n="quests"]');
+          if (qBtn && qBtn.offsetParent !== null) {
+            const rect = qBtn.getBoundingClientRect();
+            if (rect.top > 120) {
+              evBox.style.bottom = (window.innerHeight - rect.top + 8) + 'px';
+            }
+          }
+
           const ilNow = getIlNow();
           const live = ilNow.getHours() === 21;
           const target = new Date(ilNow);
-          if (live) { target.setHours(22, 0, 0, 0); box?.classList.add('event-live'); }
-          else { target.setHours(21, 0, 0, 0); if (ilNow >= target) target.setDate(target.getDate() + 1); box?.classList.remove('event-live'); }
+          if (live) {
+            target.setHours(22, 0, 0, 0);
+            evBox.style.borderColor = '#fbbf24';
+            evBox.style.background = 'linear-gradient(145deg,rgba(85,18,18,0.97),rgba(110,45,10,0.98))';
+          } else {
+            target.setHours(21, 0, 0, 0);
+            if (ilNow >= target) target.setDate(target.getDate() + 1);
+            evBox.style.borderColor = '#a855f7';
+            evBox.style.background = 'linear-gradient(145deg,rgba(16,22,42,0.95),rgba(32,16,48,0.97))';
+          }
+
           const diff = Math.max(0, Math.floor((target - ilNow) / 1000));
-          const txt = `${pad(Math.floor(diff/3600))}:${pad(Math.floor((diff%3600)/60))}:${pad(diff%60)}`;
-          if (timerEl) timerEl.textContent = live ? `🔥 פעיל! נגמר בעוד ${txt}` : `⏳ מתחיל בעוד ${txt}`;
+          const txt = pad(Math.floor(diff / 3600)) + ':' + pad(Math.floor((diff % 3600) / 60)) + ':' + pad(diff % 60);
+          const timerText = live ? L.live(txt) : L.wait(txt);
+
+          evBox.innerHTML =
+            '<div style="font-size:9.5px;font-weight:800;color:' + (live ? '#fde047' : '#f3e8ff') + ';line-height:1.2">' + L.title + '</div>' +
+            '<div style="background:rgba(0,0,0,0.45);border-radius:6px;padding:2px 5px;font-size:10px;font-weight:700;color:' + (live ? '#fef08a' : '#38bdf8') + ';text-align:center">' + timerText + '</div>' +
+            '<div style="font-size:8.5px;line-height:1.25;color:#e2e8f0">' + L.perks + '</div>';
 
           if (live && state.trophies > prevTrophies) {
             const extra = state.trophies - prevTrophies;
             state.trophies += extra;
             saveState();
-            toast(`🏆 DOUBLE TROPHIES! +${extra} 🏆`);
+            toast('🏆 DOUBLE TROPHIES! +' + extra + ' 🏆');
           }
           prevTrophies = state.trophies;
         }
-        tickEvent();
-        setInterval(tickEvent, 500);
+        updateSmartEvent();
+        setInterval(updateSmartEvent, 500);
 
-        const spots = Array.from({ length: 15 }, (_, i) => ({ x: 240 + ((i * 317) % 1800), y: 240 + ((i * 463) % 1400), code: `NIGHT${901 + i}`, found: false }));
+        const spots = Array.from({ length: 15 }, (_, i) => ({ x: 240 + ((i * 317) % 1800), y: 240 + ((i * 463) % 1400), code: 'NIGHT' + (901 + i), found: false }));
         const lights = Array.from({ length: 24 }, (_, i) => ({ x: 150 + ((i * 271) % 2000), y: 150 + ((i * 389) % 1600), color: ['#fbbf24','#a855f7','#38bdf8','#f43f5e','#22c55e'][i % 5] }));
         const baseDraw = drawArena;
         drawArena = function() {
@@ -4826,7 +4884,7 @@ document.getElementById('redeem-code-btn').addEventListener('click', () => {
           ctx.globalAlpha = 1;
           spots.forEach(s => {
             if (s.found) return;
-            if (Math.hypot(player.x - s.x, player.y - s.y) < 50) { s.found = true; toast(`🔑 קוד סודי: ${s.code} (הפעל בחנות!)`); return; }
+            if (Math.hypot(player.x - s.x, player.y - s.y) < 50) { s.found = true; toast('🔑 קוד סודי: ' + s.code + ' (הפעל בחנות!)'); return; }
             ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(s.x, s.y, 13, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#000'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🔑', s.x, s.y + 4);
           });
@@ -4835,71 +4893,5 @@ document.getElementById('redeem-code-btn').addEventListener('click', () => {
       } catch (e) { console.error(e); }
   })();
 </script>
-<!-- START: DAILY EVENT CLEAN SYSTEM -->
-<style>
-  #daily-event-square-box {
-    position: fixed;
-        top: 62px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 245px;
-    background: linear-gradient(145deg, rgba(16, 22, 42, 0.94), rgba(32, 16, 48, 0.96));
-    border: 1.5px solid #a855f7;
-    border-radius: 12px;
-    padding: 6px 8px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
-    color: #ffffff;
-    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
-    direction: rtl;
-    text-align: right;
-    z-index: 900;
-    pointer-events: none;
-    user-select: none;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-  #daily-event-square-box.event-live {
-    background: linear-gradient(145deg, rgba(65, 16, 16, 0.96), rgba(95, 38, 8, 0.98));
-    border-color: #fbbf24;
-    box-shadow: 0 0 18px rgba(251, 191, 36, 0.8);
-  }
-  #daily-event-square-title {
-    font-size: 9.5px;
-    font-weight: 800;
-    color: #f3e8ff;
-    line-height: 1.2;
-  }
-  #daily-event-square-box.event-live #daily-event-square-title {
-    color: #fde047;
-  }
-  #daily-event-square-timer {
-    background: rgba(0, 0, 0, 0.45);
-    border-radius: 6px;
-    padding: 2px 5px;
-    font-size: 9.5px;
-    font-weight: 700;
-    color: #38bdf8;
-    text-align: center;
-  }
-  #daily-event-square-box.event-live #daily-event-square-timer {
-    color: #fef08a;
-  }
-  #daily-event-square-desc {
-    font-size: 8.5px;
-    line-height: 1.25;
-    color: #e2e8f0;
-  }
-</style>
-
-<div id="daily-event-square-box" aria-hidden="true">
-  <div id="daily-event-square-title">🚨 איוונט יומי: 21:00–22:00 🚨</div>
-  <div id="daily-event-square-timer">00:00:00</div>
-  <div id="daily-event-square-desc">
-    🏆 דאבל גביעים לכולם! 🔑 15 קודים במפה! ✨ אורות מיוחדים והפתעות!
-  </div>
-</div>
-
-<!-- END: DAILY EVENT CLEAN SYSTEM -->
 </body>
 </html>
