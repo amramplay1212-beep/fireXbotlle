@@ -2094,7 +2094,54 @@
         { id: 'sonic_rat', name: 'SONIC RAT', color: '#38bdf8', accent: '#facc15', price: 85, hp: 115, speed: 295, range: 320, bulletSpeed: 630, dmg: 21, fireRate: 0.17 },
         { id: 'galaxy_god', name: 'GALAXY GOD', color: '#a855f7', accent: '#00f5d4', price: 250, hp: 195, speed: 270, range: 460, bulletSpeed: 680, dmg: 32, fireRate: 0.25, triple: true }
       ];
+      // === STAGE 1: NOVA_STORM (10-BULLET 360° RADIAL) + 1,000 NEW BRAWLERS ===
+      BRAWLERS.push({
+        id: 'nova_storm',
+        name: 'NOVA STORM (10x)',
+        color: '#00f5d4',
+        accent: '#ff2a85',
+        price: 190,
+        hp: 175,
+        speed: 255,
+        range: 340,
+        bulletSpeed: 560,
+        dmg: 18,
+        fireRate: 0.34,
+        radial10: true
+      });
 
+      (() => {
+        const adj = ["CYBER","NEON","VOID","SOLAR","FROST","MAGMA","TOXIC","DISCO","SHARK","ASTRO","PLASMA","STORM","IRON","PIXEL","SHADOW","GOLD","LASER","VORTEX","PYRO","CRYSTAL","THUNDER","OMEGA","ALPHA","HYPER","ULTRA","COSMIC","ATOMIC","PHANTOM","NITRO","QUANTUM"];
+        const noun = ["TITAN","SNIPER","VIPER","KING","CAT","YETI","REX","NINJA","FROG","BOT","MECH","DUCK","WOLF","EAGLE","GOLEM","GHOST","SAMURAI","FOX","COBRA","DRAGON","PANDA","OWL","IMP","BEE","CRAB","RAM","KNIGHT","PHOENIX","ANGEL","ROACH","MAGE","BULL","SHARK","HAWK","LION"];
+        const cols = ["#00f5d4","#ff2a85","#a855f7","#ffb703","#38bdf8","#ef4444","#22c55e","#e879f9","#facc15","#fb7185","#818cf8","#f43f5e","#4ade80","#c084fc","#fb923c"];
+        let seed = 777;
+        const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+        for (let i = 1; i <= 999; i++) {
+          const a = adj[i % adj.length];
+          const n = noun[Math.floor(i / adj.length) % noun.length];
+          const c1 = cols[i % cols.length];
+          const c2 = cols[(i + 5) % cols.length];
+          const isRad10 = (i % 100 === 0);
+          const isTriple = !isRad10 && (i % 7 === 0);
+          const isStealth = !isRad10 && !isTriple && (i % 6 === 0);
+          BRAWLERS.push({
+            id: `brawler_${1000 + i}`,
+            name: `${a} ${n} #${i}`,
+            color: c1,
+            accent: c2,
+            price: 45 + Math.floor(rnd() * 195),
+            hp: 115 + Math.floor(rnd() * 115),
+            speed: 195 + Math.floor(rnd() * 95),
+            range: 260 + Math.floor(rnd() * 240),
+            bulletSpeed: 480 + Math.floor(rnd() * 190),
+            dmg: 20 + Math.floor(rnd() * 18),
+            fireRate: Number((0.19 + rnd() * 0.21).toFixed(2)),
+            triple: isTriple,
+            stealth: isStealth,
+            radial10: isRad10
+          });
+        }
+      })();
       function getBrawlerCoinUpgradeCost(lvl) {
         return 350 + (lvl - 1) * 200;
       }
@@ -3547,7 +3594,9 @@
         const spd = u.isBot ? 380 + (u.tier - 1) * 20 : u.bulletSpeed;
         const life = u.isBot ? 1.3 : (u.range / spd);
         const dmg = isSuper ? u.dmg * 2 : u.dmg;
-        const angles = !u.isBot && (u.triple || isSuper) ? [u.angle - 0.18, u.angle, u.angle + 0.18] : [u.angle];
+        const angles = !u.isBot && u.radial10
+  ? Array.from({ length: 10 }, (_, k) => u.angle + (k * Math.PI * 2) / 10)
+  : (!u.isBot && (u.triple || isSuper) ? [u.angle - 0.18, u.angle, u.angle + 0.18] : [u.angle]);
         angles.forEach(ang => {
           bullets.push({
             isBot: u.isBot,
