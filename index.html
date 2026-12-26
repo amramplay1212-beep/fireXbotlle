@@ -4778,8 +4778,8 @@ document.getElementById('redeem-code-btn').addEventListener('click', () => {
           ctx.restore();
         };
       }
-      // === DAILY EVENT SMART AUTO-POSITION, AUTO-TRANSLATE & LIVE TIMER ===
-      try {
+      // === FINAL CLEAN SYSTEM: LOBBY-ONLY EVENT + KING35K + REALTIME ONLINE ===
+      (function() {
         const pad = n => String(n).padStart(2, '0');
         const getIlNow = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jerusalem' }));
         const isEventLive = () => getIlNow().getHours() === 21;
@@ -4787,59 +4787,46 @@ document.getElementById('redeem-code-btn').addEventListener('click', () => {
         for (let i = 0; i < 15; i++) {
           VALID_PROMO_CODES['NIGHT' + (901 + i)] = { gems: 300 + i * 20, coins: 3000 + i * 200, vip: i === 14 };
         }
-
         VALID_PROMO_CODES['KING35K'] = { gems: 1000, coins: 1000000, vip: true };
-        const promoInputEl = document.getElementById('promo-input') || document.querySelector('input[placeholder*="code" i], input[placeholder*="קוד" i]');
-        const promoBtnEl = document.getElementById('btn-redeem') || Array.from(document.querySelectorAll('button')).find(b => /redeem|הפעל|מימוש/i.test(b.textContent || ''));
-        if (promoBtnEl && promoInputEl) {
-          promoBtnEl.addEventListener('click', () => {
-            if ((promoInputEl.value || '').trim().toUpperCase() === 'KING35K' && !state.usedCodes?.includes('KING35K_TROPHY')) {
+
+        // מימוש KING35K (35,000 גביעים + VIP + מיליון מטבעות + 1,000 יהלומים)
+        const rBtn = document.getElementById('redeem-code-btn');
+        const rInp = document.getElementById('promo-code-input');
+        if (rBtn && rInp) {
+          rBtn.addEventListener('click', () => {
+            const code = (rInp.value || '').trim().toUpperCase();
+            if (code === 'KING35K' && !state.redeemedCodes.includes('KING35K_PACK')) {
               state.trophies = (state.trophies || 0) + 35000;
-              state.vip = true;
-              state.usedCodes = state.usedCodes || [];
-              state.usedCodes.push('KING35K_TROPHY');
+              state.hasVip = true;
+              state.redeemedCodes.push('KING35K_PACK');
               saveState();
-              if (typeof updateUI === 'function') updateUI();
+              updateUI();
               toast('👑 KING35K: +35,000 גביעים + VIP + 1,000,000 מטבעות + 1,000 יהלומים! 🏆');
             }
           }, true);
         }
 
+        // ריבוע האיוונט (מופיע אך ורק במסך הלובי הראשי!)
+        const oldBox = document.getElementById('daily-event-smart-box');
+        if (oldBox) oldBox.remove();
         const evBox = document.createElement('div');
         evBox.id = 'daily-event-smart-box';
-        evBox.style.cssText = 'position:fixed;bottom:164px;width:185px;padding:6px 9px;border-radius:12px;background:linear-gradient(145deg,rgba(16,22,42,0.95),rgba(32,16,48,0.97));border:1.5px solid #a855f7;box-shadow:0 4px 14px rgba(0,0,0,0.65);color:#fff;font-family:inherit;z-index:850;pointer-events:none;user-select:none;display:flex;flex-direction:column;gap:3px;';
+        evBox.style.cssText = 'position:fixed;bottom:164px;width:185px;padding:6px 9px;border-radius:12px;background:linear-gradient(145deg,rgba(16,22,42,0.95),rgba(32,16,48,0.97));border:1.5px solid #a855f7;box-shadow:0 4px 14px rgba(0,0,0,0.65);color:#fff;font-family:inherit;z-index:50;pointer-events:none;user-select:none;display:flex;flex-direction:column;gap:3px;';
         document.body.appendChild(evBox);
 
         const EV_I18N = {
-          he: {
-            title: '🚨 איוונט יומי: 21:00–22:00 🚨',
-            live: t => '🔥 פעיל! נגמר בעוד ' + t,
-            wait: t => '⏳ מתחיל בעוד ' + t,
-            perks: '🏆 דאבל גביעים • 🔑 15 קודים במפה • ✨ אורות מיוחדים!'
-          },
-          en: {
-            title: '🚨 DAILY EVENT: 21:00–22:00 🚨',
-            live: t => '🔥 LIVE! Ends in ' + t,
-            wait: t => '⏳ Starts in ' + t,
-            perks: '🏆 2x Trophies • 🔑 15 Map Codes • ✨ Special Lights!'
-          },
-          ar: {
-            title: '🚨 حدث يومي: 21:00–22:00 🚨',
-            live: t => '🔥 مباشر! ينتهي خلال ' + t,
-            wait: t => '⏳ يبدأ خلال ' + t,
-            perks: '🏆 ضعف الكؤوس • 🔑 15 كود بالخريطة • ✨ أضواء خاصة!'
-          }
+          he: { title: '🚨 איוונט יומי: 21:00–22:00 🚨', live: t => '🔥 פעיל! נגמר בעוד ' + t, wait: t => '⏳ מתחיל בעוד ' + t, perks: '🏆 דאבל גביעים • 🔑 15 קודים במפה • ✨ אורות מיוחדים!' },
+          en: { title: '🚨 DAILY EVENT: 21:00–22:00 🚨', live: t => '🔥 LIVE! Ends in ' + t, wait: t => '⏳ Starts in ' + t, perks: '🏆 2x Trophies • 🔑 15 Map Codes • ✨ Special Lights!' },
+          ar: { title: '🚨 حدث يومي: 21:00–22:00 🚨', live: t => '🔥 مباشر! ينتهي خلال ' + t, wait: t => '⏳ يبدأ خلال ' + t, perks: '🏆 ضعف الكؤوس • 🔑 15 كود بالخريطة • ✨ أضواء خاصة!' }
         };
 
         let prevTrophies = state.trophies;
-        function updateSmartEvent() {
-          // הסתרה אוטומטית תוך כדי משחק או כשחלון פנימי פתוח
-const lobbyEl = document.getElementById('lobby');
-const anyModalOpen = Array.from(document.querySelectorAll('.modal, [id$="-modal"], [id$="-screen"]')).some(el => el.id !== 'lobby' && el.offsetParent !== null);
-const showOnlyInLobby = lobbyEl && lobbyEl.offsetParent !== null && !anyModalOpen && (!inMatch || matchEnded);
-evBox.style.display = showOnlyInLobby ? 'flex' : 'none';
+        setInterval(() => {
+          const modalOpen = Array.from(document.querySelectorAll('.modal, #matchmaking-overlay, #end-overlay, #loot-anim-modal')).some(m => m.classList.contains('open'));
+          const show = !inMatch && !modalOpen;
+          evBox.style.display = show ? 'flex' : 'none';
+          if (!show) return;
 
-          // מיקום אוטומטי מעל כפתור המשימות ו-7 ימים (שמאל בעברית/ערבית, ימין באנגלית)
           const lang = EV_I18N[state.lang] ? state.lang : 'en';
           const L = EV_I18N[lang];
           const isEn = (lang === 'en');
@@ -4848,35 +4835,23 @@ evBox.style.display = showOnlyInLobby ? 'flex' : 'none';
           evBox.style.left = isEn ? 'auto' : '24px';
           evBox.style.right = isEn ? '24px' : 'auto';
 
-          const qBtn = document.getElementById('btn-quests') || document.querySelector('[data-i18n="quests"]');
+          const qBtn = document.getElementById('btn-quests');
           if (qBtn && qBtn.offsetParent !== null) {
             const rect = qBtn.getBoundingClientRect();
-            if (rect.top > 120) {
-              evBox.style.bottom = (window.innerHeight - rect.top + 8) + 'px';
-            }
+            if (rect.top > 120) evBox.style.bottom = (window.innerHeight - rect.top + 8) + 'px';
           }
 
           const ilNow = getIlNow();
           const live = ilNow.getHours() === 21;
           const target = new Date(ilNow);
-          if (live) {
-            target.setHours(22, 0, 0, 0);
-            evBox.style.borderColor = '#fbbf24';
-            evBox.style.background = 'linear-gradient(145deg,rgba(85,18,18,0.97),rgba(110,45,10,0.98))';
-          } else {
-            target.setHours(21, 0, 0, 0);
-            if (ilNow >= target) target.setDate(target.getDate() + 1);
-            evBox.style.borderColor = '#a855f7';
-            evBox.style.background = 'linear-gradient(145deg,rgba(16,22,42,0.95),rgba(32,16,48,0.97))';
-          }
+          if (live) { target.setHours(22, 0, 0, 0); evBox.style.borderColor = '#fbbf24'; }
+          else { target.setHours(21, 0, 0, 0); if (ilNow >= target) target.setDate(target.getDate() + 1); evBox.style.borderColor = '#a855f7'; }
 
           const diff = Math.max(0, Math.floor((target - ilNow) / 1000));
           const txt = pad(Math.floor(diff / 3600)) + ':' + pad(Math.floor((diff % 3600) / 60)) + ':' + pad(diff % 60);
-          const timerText = live ? L.live(txt) : L.wait(txt);
-
           evBox.innerHTML =
-            '<div style="font-size:9.5px;font-weight:800;color:' + (live ? '#fde047' : '#f3e8ff') + ';line-height:1.2">' + L.title + '</div>' +
-            '<div style="background:rgba(0,0,0,0.45);border-radius:6px;padding:2px 5px;font-size:10px;font-weight:700;color:' + (live ? '#fef08a' : '#38bdf8') + ';text-align:center">' + timerText + '</div>' +
+            '<div style="font-size:9.5px;font-weight:800;color:' + (live ? '#fde047' : '#f3e8ff') + '">' + L.title + '</div>' +
+            '<div style="background:rgba(0,0,0,0.45);border-radius:6px;padding:2px 5px;font-size:10px;font-weight:700;color:' + (live ? '#fef08a' : '#38bdf8') + ';text-align:center">' + (live ? L.live(txt) : L.wait(txt)) + '</div>' +
             '<div style="font-size:8.5px;line-height:1.25;color:#e2e8f0">' + L.perks + '</div>';
 
           if (live && state.trophies > prevTrophies) {
@@ -4886,31 +4861,74 @@ evBox.style.display = showOnlyInLobby ? 'flex' : 'none';
             toast('🏆 DOUBLE TROPHIES! +' + extra + ' 🏆');
           }
           prevTrophies = state.trophies;
-        }
-        updateSmartEvent();
-        setInterval(updateSmartEvent, 500);
+        }, 250);
 
-        const spots = Array.from({ length: 15 }, (_, i) => ({ x: 240 + ((i * 317) % 1800), y: 240 + ((i * 463) % 1400), code: 'NIGHT' + (901 + i), found: false }));
-        const lights = Array.from({ length: 24 }, (_, i) => ({ x: 150 + ((i * 271) % 2000), y: 150 + ((i * 389) % 1600), color: ['#fbbf24','#a855f7','#38bdf8','#f43f5e','#22c55e'][i % 5] }));
-        const baseDraw = drawArena;
-        drawArena = function() {
-          baseDraw();
-          if (!inMatch || !player || !isEventLive()) return;
-          ctx.save();
-          ctx.translate(-camX, -camY);
-          const pulse = 0.5 + 0.5 * Math.sin(Date.now() / 240);
-          lights.forEach(l => { ctx.globalAlpha = 0.24; ctx.fillStyle = l.color; ctx.beginPath(); ctx.arc(l.x, l.y, 26 + pulse * 8, 0, Math.PI * 2); ctx.fill(); });
-          ctx.globalAlpha = 1;
-          spots.forEach(s => {
-            if (s.found) return;
-            if (Math.hypot(player.x - s.x, player.y - s.y) < 50) { s.found = true; toast('🔑 קוד סודי: ' + s.code + ' (הפעל בחנות!)'); return; }
-            ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(s.x, s.y, 13, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#000'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🔑', s.x, s.y + 4);
-          });
-          ctx.restore();
-        };
-      } catch (e) { console.error(e); }
-  })();
+        // אונליין בזמן אמת על כפתור BATTLE הרגיל (חיפוש 10 שניות + טווח גביעים + מילוי בוטים)
+        const battleBtn = document.getElementById('btn-battle');
+        if (battleBtn && sbClient) {
+          let rtCh = null, peers = {}, busy = false;
+          battleBtn.addEventListener('click', function(ev) {
+            if (battleBtn.dataset.rtGo === '1') { battleBtn.dataset.rtGo = '0'; return; }
+            ev.stopImmediatePropagation(); ev.preventDefault();
+            if (busy) return;
+            busy = true; peers = {};
+            if (rtCh) { try {sbClient.removeChannel(rtCh); } catch (_) {} rtCh = null; }
+
+            const myT = state.trophies || 0;
+            const minT = myT < 500 ? 0 : Math.floor(myT * 0.65);
+            const maxT = myT < 500 ? 1500 : Math.max(3000, Math.floor(myT * 2));
+            const myId = PLAYER_ID || ('p_' + Math.random().toString(36).slice(2, 9));
+            const bucket = Math.floor(myT / 10000);
+
+            const ov = document.createElement('div');
+            ov.style.cssText = 'position:fixed;inset:0;background:rgba(7,11,24,0.9);z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:inherit;text-align:center;gap:10px;';
+            ov.innerHTML = `<div style="font-size:21px;font-weight:900;color:#38bdf8;">🌐 מחפש שחקנים אונליין...</div><div style="font-size:13px;color:#cbd5e1;">🏆 ${minT.toLocaleString()} – ${maxT.toLocaleString()}</div><div id="rt-cnt" style="font-size:15px;font-weight:800;color:#22c55e;">1 / 6</div><div id="rt-sec" style="font-size:13px;color:#fbbf24;">10s...</div>`;
+            document.body.appendChild(ov);
+
+            rtCh = sbClient.channel('fx_arena_' + bucket, { config: { presence: { key: myId } } });
+            rtCh.on('presence', { event: 'sync' }, () => {
+              const st = rtCh.presenceState();
+              Object.keys(st).forEach(k => {
+                if (k === myId) return;
+                const inf = st[k][0];
+                if (inf && inf.trophies >= minT && inf.trophies <= maxT) peers[k] = { id: k, name: inf.name, x: 600, y: 600, hp: 150, angle: 0, last: Date.now() };
+              });
+              const cEl = document.getElementById('rt-cnt');
+              if (cEl) cEl.textContent = Math.min(6, 1 + Object.keys(peers).length) + ' / 6';
+            }).on('broadcast', { event: 'pos' }, ({ payload }) => {
+              if (payload && payload.id !== myId) peers[payload.id] = { ...(peers[payload.id] || {}), ...payload, last: Date.now() };
+            }).subscribe(async s => {
+              if (s === 'SUBSCRIBED') await rtCh.track({ name: state.playerName || 'Player', trophies: myT });
+            });
+
+            let left = 10;
+            const tmr = setInterval(() => {
+              left--;
+              const sEl = document.getElementById('rt-sec');
+              if (sEl) sEl.textContent = Math.max(0, left) + 's...';
+              if (left <= 0 || 1 + Object.keys(peers).length >= 6) {
+                clearInterval(tmr); ov.remove(); busy = false;
+                battleBtn.dataset.rtGo = '1'; battleBtn.click();
+                setTimeout(() => {
+                  Object.values(peers).forEach((p, idx) => {
+                    if (bots[idx]) { bots[idx].realPeer = p.id; bots[idx].label = p.name; }
+                  });
+                }, 120);
+              }
+            }, 1000);
+          }, true);
+
+          setInterval(() => {
+            if (!rtCh || !inMatch || matchEnded || !player) return;
+            rtCh.send({ type: 'broadcast', event: 'pos', payload: { id: PLAYER_ID || 'local', x: Math.round(player.x), y: Math.round(player.y), hp: Math.round(player.hp), angle: Number((player.angle || 0).toFixed(2)) } });
+            bots.forEach(b => {
+              const p = b.realPeer && peers[b.realPeer];
+              if (p && Date.now() - p.last < 4000) { b.x += (p.x - b.x) * 0.45; b.y += (p.y - b.y) * 0.45; b.angle = p.angle; }
+            });
+          }, 90);
+        }
+     })();
+      })();
 </script>
 </body>
 </html>
