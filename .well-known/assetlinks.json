@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.amramplay1212_beep.twa",
+        "sha256_cert_fingerprints": ["97:78:1A:1C:1E:90:8C:F4:9E:3F:F7:2E:86:6A:71:D3:C5:2F:78:F2:7B:D2:79:E0:8C:70:D4:57:5D:58:DD:08"]
+      }
+    }]
