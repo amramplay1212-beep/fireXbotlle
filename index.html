@@ -2120,7 +2120,7 @@
         const cols = ["#00f5d4","#ff2a85","#a855f7","#ffb703","#38bdf8","#ef4444","#22c55e","#e879f9","#facc15","#fb7185","#818cf8","#f43f5e","#4ade80","#c084fc","#fb923c"];
         let seed = 777;
         const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
-        for (let i = 1; i <= 999; i++) {
+        for (let i = 1; i <= 100; i++) {
           const a = adj[i % adj.length];
           const n = noun[Math.floor(i / adj.length) % noun.length];
           const c1 = cols[i % cols.length];
