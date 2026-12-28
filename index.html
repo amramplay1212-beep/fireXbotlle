@@ -4933,7 +4933,7 @@ document.getElementById('redeem-code-btn').addEventListener('click', () => {
       (function() {
         const bg = document.createElement('div');
         bg.id = 'custom-lobby-bg';
-        bg.style.cssText = 'position:fixed;inset:0;z-index:0;background:linear-gradient(rgba(7,11,24,0.48),rgba(7,11,24,0.62)),url("lobby-bg.png.jpg?v=1") center/cover no-repeat;pointer-events:none;transition:opacity 0.25s;';
+        bg.style.cssText = 'position:fixed;inset:0;z-index:0;background:linear-gradient(rgba(7,11,24,0.48),rgba(7,11,24,0.62)),url("lobby-bg.png.jpg.jpg?v=1") center/cover no-repeat;pointer-events:none;transition:opacity 0.25s;';
         document.body.prepend(bg);
         setInterval(() => {
           bg.style.opacity = (!inMatch && !lobbyEl.classList.contains('hidden')) ? '1' : '0';
