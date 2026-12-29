@@ -1,21 +1,19 @@
 {
   "name": "fireXbottle",
   "short_name": "fireXbottle",
-  "start_url": "/fireXbotlle/",
+  "description": "Fast-paced 6-player real-time online brawl arena game.",
+  "start_url": "https://github.io",
+  "scope": "https://github.io",
   "display": "fullscreen",
-  "orientation": "landscape",
-  "background_color": "#05070e",
-  "theme_color": "#05070e",
+  "orientation": "any",
+  "background_color": "#14082e",
+  "theme_color": "#14082e",
   "icons": [
     {
-      "src": "icon.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "icon.png",
+      "src": "https://github.io",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
