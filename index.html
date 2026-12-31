@@ -2,6 +2,21 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+  <script>
+  (function() {
+    if (/Android|iPhone|iPad/i.test(navigator.userAgent)) {
+      Object.defineProperty(window, 'devicePixelRatio', { get: () => 1.25 });
+      const orig = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function(type, attrs) {
+        const ctx = orig.call(this, type, attrs);
+        if (type === '2d' && ctx) {
+          Object.defineProperty(ctx, 'shadowBlur', { set: () => {}, get: () => 0 });
+        }
+        return ctx;
+      };
+    }
+  })();
+</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>fireXbottle</title>
